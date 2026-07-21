@@ -59,7 +59,7 @@ function lanAddress() {
 
 server.listen(PORT, "0.0.0.0", async () => {
   const lan = lanAddress();
-  console.log("\nOpenControl Platformer");
+  console.log("\nEmberwick");
   console.log(`  Local:   http://localhost:${PORT}`);
   if (lan) {
     console.log(`  Network: http://${lan}:${PORT}  ← open THIS one so phones can scan the QR code`);
