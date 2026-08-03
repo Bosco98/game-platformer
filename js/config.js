@@ -13,6 +13,10 @@ export const AIR_JUMP_VELOCITY = -950;   // steam jump, scaled to match
 export const JUMP_CUT = 0.45;       // releasing A scales upward vy by this
 export const COYOTE_S = 0.09;
 export const BUFFER_S = 0.12;
+/* Assist: air jumps granted to everyone from level 1, no unlock needed.
+   0 restores the original design (single jump until STEAM JUMP at 2-b).
+   Cycle it live on the host page with the J key. */
+export const ASSIST_AIR_JUMPS = 2;
 export const MAX_FALL = 1500;
 export const GLIDE_FALL = 170;
 

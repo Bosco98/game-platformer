@@ -45,6 +45,7 @@ async function start() {
   renderQr(joinUrl);
 
   session.on("join", (player) => {
+    initAudio();
     const p = world.addPlayer(player);
     if (!started) {
       started = true;
@@ -57,6 +58,7 @@ async function start() {
 
     player.on("move", ({ x, y }) => { p.input = { x, y }; });
     player.on("buttonDown", ({ button }) => {
+      initAudio(); // the phone is our only "user gesture" when embedded
       if (dialogue) {
         if (button === "a" || button === "y") advanceDialogue();
         return;
@@ -266,10 +268,29 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
-/* Audio needs a user gesture on the host page. */
-for (const eventName of ["pointerdown", "keydown"]) {
-  addEventListener(eventName, () => initAudio(), { once: false });
+/* Audio needs permission to play. Standalone that's a gesture on this page;
+ * in the console it's the iframe's delegated autoplay, so we also retry on
+ * every event that can follow a suspend: visibility, fullscreen, page show. */
+const nudgeAudio = () => { if (!document.hidden) initAudio(); };
+for (const eventName of ["pointerdown", "keydown", "pageshow"]) addEventListener(eventName, nudgeAudio);
+for (const eventName of ["visibilitychange", "fullscreenchange", "webkitfullscreenchange"]) {
+  document.addEventListener(eventName, nudgeAudio);
 }
+initAudio(); // starts suspended if we're not allowed yet; the retries pick it up
+
+/* J cycles assist air jumps 0 → 1 → 2 → 3 → 0, for when a room won't let you up. */
+addEventListener("keydown", (e) => {
+  if (e.key !== "j" && e.key !== "J") return;
+  const n = world.setAssistAirJumps((world.assistAirJumps + 1) % 4);
+  $("card-world").textContent = "ASSIST";
+  $("card-level").textContent =
+    n === 0 ? "SINGLE JUMP" : `${n + 1}× JUMP (${n} IN AIR)`;
+  const card = $("level-card");
+  card.classList.remove("hidden");
+  card.style.opacity = "1";
+  clearTimeout(levelCardTimer);
+  levelCardTimer = setTimeout(() => { card.style.opacity = "0"; }, 1800);
+});
 
 start().catch((err) => {
   $("room-code").textContent = "✕";

@@ -1,6 +1,12 @@
 /* Emberwick — WebAudio synth: sfx + a tiny per-world ambient loop.
- * Everything is generated; no audio files. The context can only start after
- * a user gesture on the host page, so init() is retried on click/keydown. */
+ * Everything is generated; no audio files.
+ *
+ * The context can't start without permission to play. Standalone that comes
+ * from a click on this page; inside the console the page is a cross-origin
+ * iframe that never gets clicked — every gesture lands on the console shell —
+ * so it rides the iframe's `allow="autoplay"` delegation instead. Either way
+ * the fix is the same: keep retrying. initAudio() is cheap and idempotent, so
+ * call it from anything that signals the player is present (see main.js). */
 
 let ctx = null;
 let master = null;
@@ -10,7 +16,8 @@ let currentWorld = -1;
 
 export function initAudio() {
   if (ctx) {
-    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    // "interrupted" is Safari's state after a fullscreen/background trip.
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
     return;
   }
   try {
@@ -21,6 +28,12 @@ export function initAudio() {
     musicGain = ctx.createGain();
     musicGain.gain.value = 0.16;
     musicGain.connect(master);
+    // The browser can suspend us at any time (tab hidden, fullscreen swap,
+    // cartridge switch). Claw our way back instead of going quiet for good.
+    ctx.addEventListener?.("statechange", () => {
+      if (ctx && ctx.state !== "running" && !document.hidden) ctx.resume().catch(() => {});
+    });
+    ctx.resume().catch(() => {});
     if (currentWorld >= 0) startMusicLoop();
   } catch {
     /* no audio — fine */

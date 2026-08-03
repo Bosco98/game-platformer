@@ -2,7 +2,7 @@
 
 import {
   TILE, VIEW_W, VIEW_H, BASE_FLAME, MAX_FLAME, FLAME_MILESTONES,
-  MOTE_DROP_FRACTION, FLARE_RADIUS, VENT_ACTIVE_S, IFRAMES_S,
+  MOTE_DROP_FRACTION, FLARE_RADIUS, VENT_ACTIVE_S, IFRAMES_S, ASSIST_AIR_JUMPS,
 } from "./config.js";
 import { Camera, Particles, overlaps } from "./engine.js";
 import { Level } from "./level.js";
@@ -35,6 +35,7 @@ export class World {
     this.levelIndex = 0;
     this.checkpoint = { x: 0, y: 0 };
     this.time = 0;
+    this.assistAirJumps = this.save.assistAirJumps ?? ASSIST_AIR_JUMPS;
 
     this.fx = makeFx(this);
   }
@@ -62,6 +63,14 @@ export class World {
   bank() {
     this.save.motesBanked = this.motes;
     writeSave(this.save);
+  }
+
+  /* Assist air jumps, clamped and remembered across runs. */
+  setAssistAirJumps(n) {
+    this.assistAirJumps = Math.max(0, Math.min(3, n | 0));
+    this.save.assistAirJumps = this.assistAirJumps;
+    writeSave(this.save);
+    return this.assistAirJumps;
   }
 
   /* ------------------------------------------------------------ */

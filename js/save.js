@@ -8,6 +8,7 @@ const DEFAULTS = {
   shards: {},          // levelId → [bool, bool, bool]
   lettersRead: [],     // beat ids seen
   finished: false,
+  assistAirJumps: null, // null = use the config default; set by the J key
 };
 
 export function loadSave() {

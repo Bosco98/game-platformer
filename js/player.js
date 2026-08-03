@@ -43,6 +43,11 @@ export function createPlayer(ref, spawn, maxFlame) {
   };
 }
 
+/* Air jumps available: the assist grant, or 1 once STEAM JUMP is unlocked. */
+function airJumpLimit(world) {
+  return Math.max(world.assistAirJumps | 0, world.abilities.has("steamjump") ? 1 : 0);
+}
+
 export function pressJump(p, world) {
   p.jumpHeld = true;
   p.jumpBuffer = BUFFER_S;
@@ -127,7 +132,7 @@ export function updatePlayer(p, world, dt, now) {
       p.coyote = 0;
       p.jumpBuffer = 0;
       world.onJump(p, false);
-    } else if (world.abilities.has("steamjump") && p.airJumps < 1) {
+    } else if (p.airJumps < airJumpLimit(world)) {
       p.vy = AIR_JUMP_VELOCITY;
       p.airJumps++;
       p.jumpBuffer = 0;
